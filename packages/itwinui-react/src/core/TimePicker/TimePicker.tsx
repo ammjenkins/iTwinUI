@@ -224,9 +224,13 @@ export const TimePicker = React.forwardRef((props, forwardedRef) => {
   );
 
   React.useEffect(() => {
-    setFocusedTime(date ?? new Date());
+    const nextTime = date ?? new Date();
+    setFocusedTime(nextTime);
     setSelectedTime(date);
-  }, [date]);
+    setMeridiem(
+      use12Hours ? (nextTime.getHours() > 11 ? 'PM' : 'AM') : undefined,
+    );
+  }, [date, use12Hours]);
 
   const onHourClick = (date: Date) => {
     const adjustedHour = use12Hours
@@ -254,7 +258,7 @@ export const TimePicker = React.forwardRef((props, forwardedRef) => {
     if (value === 'AM' && currentHours > 11) {
       adjustedSelectedTime = setHours(currentHours - 12, adjustedSelectedTime);
     }
-    if (value === 'PM' && currentHours <= 12) {
+    if (value === 'PM' && currentHours < 12) {
       adjustedSelectedTime = setHours(currentHours + 12, adjustedSelectedTime);
     }
     updateCurrentTime(adjustedSelectedTime);
@@ -309,7 +313,7 @@ export const TimePicker = React.forwardRef((props, forwardedRef) => {
       setMeridiem(value);
       adjustedSelectedTime = setHours(currentHours - 12, adjustedSelectedTime);
     }
-    if (value === 'PM' && currentHours <= 12) {
+    if (value === 'PM' && currentHours < 12) {
       setMeridiem(value);
       adjustedSelectedTime = setHours(currentHours + 12, adjustedSelectedTime);
     }

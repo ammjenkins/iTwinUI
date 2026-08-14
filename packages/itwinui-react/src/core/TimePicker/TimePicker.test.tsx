@@ -413,6 +413,39 @@ it('should show 12 hours', async () => {
   expect(onClick).toHaveBeenCalledWith(new Date(2020, 5, 5, 12, 2, 11));
 });
 
+it('should update the selected meridiem when the date changes', () => {
+  const { container, rerender } = render(
+    <TimePicker date={new Date(2020, 5, 5, 9, 0)} use12Hours />,
+  );
+  expect(
+    container.querySelector('.iui-period .iui-selected')?.textContent,
+  ).toBe('AM');
+
+  rerender(<TimePicker date={new Date(2020, 5, 5, 21, 0)} use12Hours />);
+
+  expect(
+    container.querySelector('.iui-period .iui-selected')?.textContent,
+  ).toBe('PM');
+});
+
+it('should select noon when changing midnight to PM', async () => {
+  const onClick = vi.fn();
+  const { container, getByText } = render(
+    <TimePicker
+      date={new Date(2020, 5, 5, 0, 0)}
+      onChange={onClick}
+      use12Hours
+    />,
+  );
+
+  await userEvent.click(getByText('PM', { selector: '.iui-period li' }));
+
+  expect(onClick).toHaveBeenLastCalledWith(new Date(2020, 5, 5, 12, 0));
+  expect(
+    container.querySelector('.iui-period .iui-selected')?.textContent,
+  ).toBe('PM');
+});
+
 it('should show values with applied steps', async () => {
   const onClick = vi.fn();
   const { container, getByText } = render(
